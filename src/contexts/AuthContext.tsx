@@ -3,7 +3,6 @@ import {
   User,
   onAuthStateChanged,
   signInWithEmailAndPassword,
-  sendEmailVerification,
   signOut,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
@@ -25,7 +24,6 @@ interface AuthContextType {
   userProfile: UserProfile | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  resendVerificationEmail: () => Promise<void>;
   logout: () => Promise<void>;
   refreshUserProfile: () => Promise<void>;
 }
@@ -91,8 +89,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return profileData;
       }
 
-      // Auto-provision user profile on first verified sign-in
-      if (activeUser && activeUser.emailVerified && activeUser.email) {
+      // Auto-provision user profile on first sign-in
+      if (activeUser && activeUser.email) {
         const bootstrapProfile = createFallbackProfile(activeUser);
         await setDoc(doc(db, COLLECTIONS.USERS, userId), {
           uid: bootstrapProfile.uid,
@@ -174,27 +172,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (email: string, password: string) => {
     const result = await signInWithEmailAndPassword(auth, email.trim(), password);
     const profile = await fetchUserProfile(result.user.uid, result.user);
-    if (result.user.emailVerified) {
-      logActivity(
-        'LOGIN',
-        `User logged in: ${profile?.name || result.user.email} (${profile?.role || 'user'})`,
-        {
-          uid: result.user.uid,
-          name: profile?.name || result.user.email || 'User',
-        }
-      );
-    }
-  };
-
-  const resendVerificationEmail = async () => {
-    if (!auth.currentUser) {
-      throw new Error('No signed-in user to verify.');
-    }
-    await sendEmailVerification(auth.currentUser);
+    logActivity(
+      'LOGIN',
+      `User logged in: ${profile?.name || result.user.email} (${profile?.role || 'user'})`,
+      {
+        uid: result.user.uid,
+        name: profile?.name || result.user.email || 'User',
+      }
+    );
   };
 
   const logout = async () => {
-    if (userProfile && auth.currentUser?.emailVerified) {
+    if (userProfile) {
       logActivity('LOGOUT', `User signed out: ${userProfile.name} (${userProfile.role})`, {
         uid: userProfile.uid,
         name: userProfile.name,
@@ -214,7 +203,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     userProfile,
     loading,
     login,
-    resendVerificationEmail,
     logout,
     refreshUserProfile,
   };

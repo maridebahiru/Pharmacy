@@ -79,8 +79,7 @@ const AddUserModal = ({ isOpen, onClose, onUserAdded }: AddUserModalProps) => {
 
       toast({
         title: 'Success',
-        description:
-          'User registered and verification email sent! They should verify their email before signing in.',
+        description: 'User registered successfully! They can sign in right away.',
       });
     } catch (error: any) {
       console.error('Error creating user:', error);

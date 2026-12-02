@@ -21,11 +21,7 @@ class ErrorBoundary extends Component<Props, State> {
     try {
       const parsed = JSON.parse(displayMessage);
       if (parsed?.error) {
-        if (parsed?.authInfo?.emailVerified === false) {
-          displayMessage = `Your email (${parsed.authInfo.email || 'account'}) is not verified yet. Please verify your email via the inbox link and reload.`;
-        } else {
-          displayMessage = `Database access error (${parsed.operationType || 'operation'} on ${parsed.path || 'record'}): ${parsed.error}`;
-        }
+        displayMessage = `Database access error (${parsed.operationType || 'operation'} on ${parsed.path || 'record'}): ${parsed.error}`;
       }
     } catch {
       // plain text error message

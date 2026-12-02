@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 import { LanguageProvider } from "./contexts/LanguageContext";
@@ -36,8 +36,7 @@ const queryClient = new QueryClient({
 });
 
 const AppContent: React.FC = () => {
-  const { user, userProfile, loading, resendVerificationEmail, refreshUserProfile } = useAuth();
-  const [verifMsg, setVerifMsg] = React.useState('');
+  const { user, userProfile, loading } = useAuth();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = React.useState(() => {
     try {
       return localStorage.getItem(STORAGE_KEYS.SIDEBAR_COLLAPSED) === 'true';
@@ -80,7 +79,7 @@ const AppContent: React.FC = () => {
   const isNonAdmin = userProfile.role === 'seller' || userProfile.role === 'temporary';
 
   return (
-    <BrowserRouter>
+    <HashRouter>
       <div className="flex min-h-screen bg-gray-50 dark:bg-gray-900">
         <Sidebar
           userRole={userProfile.role}
@@ -92,40 +91,6 @@ const AppContent: React.FC = () => {
             isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-64'
           }`}
         >
-          {!user.emailVerified && (
-            <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 flex flex-wrap items-center justify-between gap-2">
-              <span>
-                Verify <strong>{user.email}</strong> via the link sent to your inbox so database saves are permitted.
-                {verifMsg ? ` (${verifMsg})` : ''}
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      await resendVerificationEmail();
-                      setVerifMsg('Verification email sent');
-                    } catch (e: any) {
-                      setVerifMsg(e?.message || 'Could not send email');
-                    }
-                  }}
-                  className="px-3 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium"
-                >
-                  Resend Email
-                </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await refreshUserProfile();
-                    setVerifMsg('Refreshed');
-                  }}
-                  className="px-3 py-1 rounded border border-amber-400 bg-white hover:bg-amber-100 text-amber-900 text-xs font-medium"
-                >
-                  I&apos;ve Verified
-                </button>
-              </div>
-            </div>
-          )}
           <Routes>
             <Route 
               path="/" 
@@ -168,7 +133,7 @@ const AppContent: React.FC = () => {
           </Routes>
         </main>
       </div>
-    </BrowserRouter>
+    </HashRouter>
   );
 };
 

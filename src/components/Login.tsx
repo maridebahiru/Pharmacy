@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { useAuth, BOOTSTRAP_ADMIN_EMAIL } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/AuthContext';
 import { formatFirebaseAuthError } from '../lib/firebase';
 import { LogIn, User, Lock, Cross } from 'lucide-react';
 
 const Login = () => {
-  const [email, setEmail] = useState(BOOTSTRAP_ADMIN_EMAIL);
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -40,16 +40,7 @@ const Login = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-sm font-medium text-gray-700">Email Address</label>
-              <button
-                type="button"
-                onClick={() => setEmail(BOOTSTRAP_ADMIN_EMAIL)}
-                className="text-xs text-[#2138df] hover:underline font-medium"
-              >
-                Use default admin
-              </button>
-            </div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Email Address</label>
             <div className="relative">
               <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
               <input
@@ -57,7 +48,7 @@ const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                placeholder={BOOTSTRAP_ADMIN_EMAIL}
+                placeholder="Enter your email"
                 autoComplete="email"
                 required
               />

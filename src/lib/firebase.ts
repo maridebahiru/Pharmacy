@@ -3,7 +3,6 @@ import { getAnalytics, isSupported as isAnalyticsSupported } from 'firebase/anal
 import {
   getAuth,
   createUserWithEmailAndPassword,
-  sendEmailVerification,
   updateProfile,
   signOut,
 } from 'firebase/auth';
@@ -122,7 +121,6 @@ export async function createStaffAuthAccount(
     if (displayName.trim()) {
       await updateProfile(credential.user, { displayName: displayName.trim() }).catch(() => undefined);
     }
-    await sendEmailVerification(credential.user).catch(() => undefined);
     return {
       uid: credential.user.uid,
       email: credential.user.email || cleanEmail,
