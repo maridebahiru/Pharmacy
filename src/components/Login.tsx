@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth, BOOTSTRAP_ADMIN_EMAIL } from '../contexts/AuthContext';
-import { formatFirebaseAuthError, activeFirebaseProjectId } from '../lib/firebase';
+import { formatFirebaseAuthError } from '../lib/firebase';
 import { LogIn, User, Lock, Cross } from 'lucide-react';
 
 const Login = () => {
@@ -98,7 +98,7 @@ const Login = () => {
 
         <div className="mt-5 text-center">
           <p className="text-[11px] text-gray-400">
-            Connected Firebase project: {activeFirebaseProjectId}
+            Developed by Marcom Engineering
           </p>
         </div>
       </div>
