@@ -1,0 +1,724 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Pharmacy staff account profile and role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication user UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "name": {
+          "type": "string",
+          "description": "Display full name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "description": "Access role in the pharmacy system",
+          "enum": ["admin", "seller", "temporary"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["uid", "email", "name", "role", "createdAt"]
+    },
+    "UserInvite": {
+      "title": "UserInvite",
+      "description": "Pre-registered staff invitation claimed upon verified Google or Email sign-in.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "seller", "temporary"]
+        },
+        "invitedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "claimed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "claimedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "claimedUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": ["email", "name", "role", "invitedBy", "status", "createdAt"]
+    },
+    "Medication": {
+      "title": "Medication",
+      "description": "Pharmaceutical inventory item with FEFO batch tracking.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "drugName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "genericName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "manufacturer": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "packSize": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "batchNumber": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "expiryDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "batches": {
+          "type": "array",
+          "description": "Bounded FEFO batch entries (maximum 50 batches)"
+        },
+        "reorderLevel": {
+          "type": "number"
+        },
+        "prescriptionRequired": {
+          "type": "boolean"
+        },
+        "storageNotes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "purchasePrice": {
+          "type": "number"
+        },
+        "sellingPrice": {
+          "type": "number"
+        },
+        "price": {
+          "type": "number"
+        },
+        "profitPerUnit": {
+          "type": "number"
+        },
+        "interestPercent": {
+          "type": "number"
+        },
+        "stock": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "code",
+        "name",
+        "drugName",
+        "category",
+        "unit",
+        "batches",
+        "reorderLevel",
+        "prescriptionRequired",
+        "purchasePrice",
+        "sellingPrice",
+        "price",
+        "stock",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Medication dosage form or therapeutic category.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "createdAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Dispensing transaction record with VAT and return status.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "unitPrice": {
+          "type": "number"
+        },
+        "unitCost": {
+          "type": "number"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "vatRate": {
+          "type": "number"
+        },
+        "vatAmount": {
+          "type": "number"
+        },
+        "totalPrice": {
+          "type": "number"
+        },
+        "adjustedTotal": {
+          "type": "number"
+        },
+        "returnedQty": {
+          "type": "number"
+        },
+        "refundAmount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "partially_returned", "fully_returned", "deleted"]
+        },
+        "isDeleted": {
+          "type": "boolean"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "sentToCashRegister": {
+          "type": "boolean"
+        },
+        "buyerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "sellerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sellerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "batchNumber": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "expiryDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded sold item details (maximum 50 items)"
+        },
+        "deletedReason": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "deletedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deletedByName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "deletedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "productId",
+        "productName",
+        "category",
+        "quantity",
+        "unitPrice",
+        "unitCost",
+        "subtotal",
+        "vatRate",
+        "vatAmount",
+        "totalPrice",
+        "adjustedTotal",
+        "returnedQty",
+        "refundAmount",
+        "status",
+        "isDeleted",
+        "paymentMethod",
+        "sentToCashRegister",
+        "buyerName",
+        "customerPhone",
+        "sellerId",
+        "sellerName",
+        "batchNumber",
+        "expiryDate",
+        "date",
+        "timestamp",
+        "items"
+      ]
+    },
+    "SaleReturn": {
+      "title": "SaleReturn",
+      "description": "Audit record for medication returns and refunds.",
+      "type": "object",
+      "properties": {
+        "saleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded returned line items (maximum 50 items)"
+        },
+        "quantities": {
+          "type": "object",
+          "description": "Product ID to returned quantity mapping"
+        },
+        "refundAmount": {
+          "type": "number"
+        },
+        "reason": {
+          "type": "string",
+          "enum": ["damaged", "wrong_item", "customer_changed_mind", "other"]
+        },
+        "reasonNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "restocked": {
+          "type": "boolean"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "processedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "processedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "buyerName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "sellerName": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "saleId",
+        "items",
+        "quantities",
+        "refundAmount",
+        "reason",
+        "reasonNote",
+        "restocked",
+        "date",
+        "timestamp",
+        "processedBy",
+        "processedByName",
+        "buyerName",
+        "sellerName"
+      ]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Operating expense logged by staff or admin.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "amount": {
+          "type": "number"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "creatorRole": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["description", "category", "amount", "date", "userId", "createdBy", "createdAt"]
+    },
+    "Payable": {
+      "title": "Payable",
+      "description": "Supplier invoice / accounts payable liability.",
+      "type": "object",
+      "properties": {
+        "supplierName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "amountOwed": {
+          "type": "number"
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Paid", "Unpaid", "Overdue"]
+        },
+        "productName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "quantityAdded": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "paidAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["supplierName", "invoiceNumber", "amountOwed", "dueDate", "status", "createdAt"]
+    },
+    "Receivable": {
+      "title": "Receivable",
+      "description": "Customer credit receivable and payment history.",
+      "type": "object",
+      "properties": {
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "productNames": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "amountPaid": {
+          "type": "number"
+        },
+        "balanceRemaining": {
+          "type": "number"
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Paid", "Partially Paid", "Unpaid", "Overdue"]
+        },
+        "sellerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastPaymentDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "paymentHistory": {
+          "type": "array",
+          "description": "Bounded payment installments (maximum 100 entries)"
+        }
+      },
+      "required": [
+        "customerName",
+        "customerPhone",
+        "productNames",
+        "totalAmount",
+        "amountPaid",
+        "balanceRemaining",
+        "dueDate",
+        "status",
+        "sellerId",
+        "createdAt",
+        "paymentHistory"
+      ]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable system audit log event.",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Contextual structured event metadata"
+        }
+      },
+      "required": ["action", "details", "userId", "userName", "timestamp", "date", "metadata"]
+    },
+    "Setting": {
+      "title": "Setting",
+      "description": "Global pharmacy tax and compliance configuration.",
+      "type": "object",
+      "properties": {
+        "vatEnabled": {
+          "type": "boolean"
+        },
+        "vatRate": {
+          "type": "number"
+        },
+        "incomeTaxRate": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["vatEnabled", "vatRate", "incomeTaxRate", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles containing PII (email) and staff roles."
+    },
+    "/userInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/UserInvite" },
+      "description": "Pre-registered staff invitations claimed upon verified sign-in."
+    },
+    "/medications/{medicationId}": {
+      "schema": { "$ref": "#/entities/Medication" },
+      "description": "Pharmacy medication inventory with FEFO batch arrays."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Medication dosage form categories."
+    },
+    "/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "Completed, returned, and soft-deleted dispensing transactions."
+    },
+    "/returns/{returnId}": {
+      "schema": { "$ref": "#/entities/SaleReturn" },
+      "description": "Immutable medication return audit log."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Operating expenses recorded by pharmacy staff."
+    },
+    "/payables/{payableId}": {
+      "schema": { "$ref": "#/entities/Payable" },
+      "description": "Supplier payables and bill settlement records."
+    },
+    "/receivables/{receivableId}": {
+      "schema": { "$ref": "#/entities/Receivable" },
+      "description": "Customer credit balances and installment histories."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Immutable audit trail of system actions."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/Setting" },
+      "description": "Pharmacy configuration documents (e.g. settings/tax)."
+    }
+  }
+}
